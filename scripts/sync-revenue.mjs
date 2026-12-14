@@ -6,8 +6,8 @@
 // It updates:
 //   public/index.html   the REVENUE block between the AUTO-SYNC markers, plus the
 //                       numbers that are written straight into the HTML (total, months,
-//                       "this month", "updated" date, dateModified) so Google and AI
-//                       tools read the same numbers people see
+//                       "updated" date, dateModified) so Google and AI tools read the
+//                       same numbers people see
 //   public/llms.txt     the "$X all-time as of <date>" line
 //   public/sitemap.xml  lastmod dates
 //
@@ -84,7 +84,6 @@ const set = (text, re, value) => text.replace(re, (_, a, b) => a + value + b);
 html = html.replace(BLOCK, () => newBlock);
 html = set(html, /(<span data-total>)[^<]*(<\/span>)/g, total.toLocaleString("en-US"));
 html = set(html, /(<span data-months>)[^<]*(<\/span>)/g, String(rows.length));
-html = set(html, /(data-thismonth>)[^<]*(<\/span>)/, `$${last.v.toLocaleString("en-US")} this month`);
 html = set(html, /(<span data-updated>)[^<]*(<\/span>)/, syncedShort);
 html = set(html, /("dateModified": ")[^"]*(")/, today);
 writeFileSync(FILES.html, html);

@@ -445,7 +445,7 @@
               <span class="logo"><img src="assets/ideafast-icon.png" alt="" /></span>
               <span class="prod-name">IdeaFast</span>
               <span class="live"><span class="dot"></span>live</span>
-              <span class="badge money mono" data-thismonth>$0 this month</span>
+              <span class="badge money mono">$<span data-total>432</span> total revenue</span>
             </div>
             <p>build products people actually want. it reads reddit communities, groups complaints into pain themes, scores each one 0 to 100, and links every theme to the original posts. new: weekly watch emails you only the problems you haven't seen yet.</p>
             <ul class="tags">
@@ -614,10 +614,8 @@
     });
     const SHOWN = ALL.slice(-12); // the chart shows the last 12 months; the total counts all of them
     const total = ALL.reduce((s, r) => s + r.v, 0);
-    const last = ALL[ALL.length - 1];
     document.querySelectorAll("[data-total]").forEach(el => el.textContent = total.toLocaleString("en-US"));
     document.querySelectorAll("[data-months]").forEach(el => el.textContent = ALL.length);
-    document.querySelectorAll("[data-thismonth]").forEach(el => el.textContent = fmt(last.v) + " this month");
 
     const max = Math.max(...SHOWN.map(r => r.v));
     const step = max <= 250 ? 50 : max <= 600 ? 100 : max <= 1500 ? 250 : 500;
