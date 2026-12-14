@@ -248,6 +248,11 @@
     .bar.partial {
       background: repeating-linear-gradient(135deg, var(--bar) 0 6px, color-mix(in srgb, var(--bar) 72%, transparent) 6px 9px);
     }
+    .bar.pending {
+      background: var(--card); border: 1.5px dashed var(--line); border-radius: 6px; animation: none;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px;
+    }
+    .bar.pending span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; line-height: 1; color: var(--faint); white-space: nowrap; }
     @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
     .flag { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-dot); box-shadow: 0 0 0 3px var(--card); bottom: calc(var(--h) + 8px); }
@@ -628,12 +633,14 @@
     }
     html += `<div class="bars" style="--n:${SHOWN.length}">`;
     SHOWN.forEach((r, i) => {
-      const h = (r.v / yMax) * 100;
-      const cls = r.v === 0 ? "zero" : r.partial ? "partial" : "";
-      html += `<div class="col" tabindex="0" style="--h:${h}%;--d:${i * 60}ms" aria-label="${r.m} ${r.y}: ${fmt(r.v)}${r.note ? ", " + r.note : ""}">
-        <div class="bar ${cls}"></div>
+      const pending = r.partial && r.v === 0; // current month with no sale yet: "in progress", not a bar
+      const h = pending ? 100 : (r.v / yMax) * 100;
+      const cls = pending ? "pending" : r.v === 0 ? "zero" : r.partial ? "partial" : "";
+      const label = pending ? `${r.m} ${r.y}: in progress` : `${r.m} ${r.y}: ${fmt(r.v)}${r.note ? ", " + r.note : ""}`;
+      html += `<div class="col" tabindex="0" style="--h:${h}%;--d:${i * 60}ms" aria-label="${label}">
+        <div class="bar ${cls}">${pending ? "<span>in progress</span>" : ""}</div>
         ${r.note ? `<span class="flag"></span>` : ""}
-        <div class="tip"><b class="mono">${fmt(r.v)}${r.partial ? " so far" : ""}</b>${r.note || r.m + " " + r.y}</div>
+        <div class="tip">${pending ? `<b>${label}</b>` : `<b class="mono">${fmt(r.v)}${r.partial ? " so far" : ""}</b>${r.note || r.m + " " + r.y}`}</div>
       </div>`;
     });
     html += "</div>";
@@ -651,7 +658,9 @@
         `<path d="${line} L${W} ${H} L0 ${H} Z" fill="var(--spark-fill)"/>` +
         `<path d="${line}" fill="none" stroke="var(--text)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
     }
-    spark(document.getElementById("spark-ideafast"), SHOWN.map(r => r.v));
+    // running total, so the line only goes up and ends flat at the all-time figure
+    const RUNNING = ALL.map((r, i) => ALL.slice(0, i + 1).reduce((s, x) => s + x.v, 0));
+    spark(document.getElementById("spark-ideafast"), RUNNING.slice(-12));
 
     /* ---------------- tweets ---------------- */
     const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
